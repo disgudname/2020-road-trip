@@ -55,7 +55,14 @@ Same layout as the 2024 viewer — see that project's CLAUDE.md for the full dia
 
 ## Workflow to fill in content
 
-1. Open each photo/video, determine location and write a one-sentence description
-2. Update `web_catalog.json`: set `location`, `description`, `lat`, `lon`, correct `timestamp` timezone offset if needed
-3. Update `day_by_day.json`: fill in day labels, summaries, and pick highlight photos
-4. Generate thumbnails into `thumbs/`
+1. **Read each photo using the Read tool** (Claude can view images directly). For videos, extract a representative frame first with ffmpeg and read that. Use what you see to write a one-sentence description in the style of the 2024 catalog: concrete visual details + brief contextual note if the subject is identifiable. Example from the 2024 trip: *"Highway shot through windshield on I-64 West, lush green tree corridor, light traffic."*
+2. Update `web_catalog.json` for each entry: set `location` (human-readable place name), `description` (the caption), `lat`/`lon`, and correct `timestamp` timezone offset if needed.
+3. Update `day_by_day.json`: fill in day labels (e.g. "Day 2 — Memphis to Oklahoma City"), summaries, and pick a highlight photo per day.
+4. Generate thumbnails into `thumbs/` (90×68 JPEG, one per media file named `<basename>.jpg`).
+
+**Caption style guide** (match the 2024 catalog tone):
+- One sentence, present tense, visual-first: describe what's actually in the frame before adding context.
+- For road/driving shots: note the road, direction, terrain, sky.
+- For landmarks: name them if recognizable, describe appearance.
+- For videos: describe the action or subject visible in the clip.
+- Avoid generic filler ("a beautiful view of…"). Be specific.
