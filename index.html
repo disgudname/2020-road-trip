@@ -357,6 +357,175 @@
       text-shadow: 0 0 4px rgba(0,0,0,0.8);
     }
 
+    /* ── Notes overlay ──────────────────────────────────────── */
+    #notes-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+      z-index: 9999;
+      border-left: 1px solid #2a1a08;
+    }
+
+    #notes-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid #2a1a08;
+      padding-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    #notes-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    #notes-hint {
+      font-size: 10px;
+      color: var(--dim);
+      font-style: italic;
+    }
+
+    #notes-item-name {
+      font-size: 12px;
+      color: var(--dim);
+      font-style: italic;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #notes-textarea {
+      flex: 1;
+      background: #0e0905;
+      border: 1px solid #2a1a08;
+      color: var(--cream);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      line-height: 1.65;
+      padding: 10px 12px;
+      resize: none;
+      outline: none;
+      scrollbar-width: thin;
+      scrollbar-color: #2a1a08 transparent;
+    }
+
+    #notes-textarea:focus { border-color: #4a2808; }
+
+    #notes-textarea::placeholder { color: #3a2810; font-style: italic; }
+
+    #notes-saved {
+      font-size: 10px;
+      color: var(--dim);
+      text-align: right;
+      flex-shrink: 0;
+      height: 14px;
+      letter-spacing: 1px;
+      transition: opacity 0.4s;
+    }
+
+    .thumb-note {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    }
+
+    #note-indicator {
+      font-size: 11px;
+      color: var(--gold);
+      display: none;
+      margin-left: 8px;
+      opacity: 0.7;
+    }
+
+    /* ── Export modal ────────────────────────────────────────── */
+    #export-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,6,3,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    #export-panel {
+      background: var(--panel);
+      border: 1px solid #3a2008;
+      width: min(700px, 94vw);
+      height: min(540px, 88vh);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      gap: 12px;
+    }
+
+    #export-header {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-transform: uppercase;
+      border-bottom: 1px solid #2a1a08;
+      padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    #export-subhead {
+      font-size: 11px;
+      color: var(--dim);
+      font-style: italic;
+      margin-top: -4px;
+      flex-shrink: 0;
+    }
+
+    #export-text {
+      flex: 1;
+      background: #0e0905;
+      border: 1px solid #2a1a08;
+      color: var(--info);
+      font-family: Georgia, serif;
+      font-size: 12px;
+      line-height: 1.7;
+      padding: 12px;
+      resize: none;
+      outline: none;
+      scrollbar-width: thin;
+      scrollbar-color: #2a1a08 transparent;
+    }
+
+    #export-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    #export-buttons button {
+      background: var(--bg);
+      color: var(--gold);
+      border: 1px solid #3a2008;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      padding: 7px 22px;
+      cursor: pointer;
+    }
+
+    #export-buttons button:hover { background: #2a1508; }
+    #export-copy-done { color: var(--dim); font-size: 11px; align-self: center; margin-right: auto; display: none; }
+
     /* ── Mobile layout ───────────────────────────────────────── */
     @media (max-width: 900px) {
       #main { flex-direction: column; }
@@ -401,8 +570,21 @@
 
   <header id="top-bar">
     <span id="title">2020 ROAD TRIP</span>
-    <span id="counter">— / —</span>
+    <span id="counter">— / —<span id="note-indicator">✎</span></span>
   </header>
+
+  <div id="export-overlay" style="display:none">
+    <div id="export-panel">
+      <div id="export-header">Notes Export</div>
+      <div id="export-subhead">Paste this into Claude to update captions.</div>
+      <textarea id="export-text" readonly spellcheck="false"></textarea>
+      <div id="export-buttons">
+        <span id="export-copy-done">copied ✓</span>
+        <button id="export-copy-btn">Copy All</button>
+        <button id="export-close-btn">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
 
   <div id="main">
 
@@ -421,7 +603,7 @@
       </div>
     </div>
 
-    <aside id="side-panel">
+    <aside id="side-panel" style="position:relative">
       <div id="map-container"></div>
       <div id="info-panel">
         <div id="day-badge"></div>
@@ -433,6 +615,16 @@
       <div id="nav-buttons">
         <button class="nav-btn" id="btn-prev" title="Previous (←)">◀</button>
         <button class="nav-btn" id="btn-next" title="Next (→ or Space)">▶</button>
+      </div>
+
+      <div id="notes-overlay" style="display:none">
+        <div id="notes-header">
+          <span id="notes-label">✎ Notes</span>
+          <span id="notes-hint">N or Esc to close · E to export all</span>
+        </div>
+        <div id="notes-item-name"></div>
+        <textarea id="notes-textarea" placeholder="What do you remember about this one? Why did you stop the car?"></textarea>
+        <div id="notes-saved"></div>
       </div>
     </aside>
 
@@ -458,7 +650,23 @@ let highlights = new Set();
 let currentIndex = 0;
 let map = null, routePolyline = null, photoMarker = null;
 
-const $counter   = document.getElementById('counter');
+const NOTES_KEY = 'roadtrip2020_notes';
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}'); } catch(e) {}
+let notesMode = false;
+let saveTimer = null;
+
+const $counter       = document.getElementById('counter');
+const $noteIndicator = document.getElementById('note-indicator');
+const $notesOverlay  = document.getElementById('notes-overlay');
+const $notesItemName = document.getElementById('notes-item-name');
+const $notesTextarea = document.getElementById('notes-textarea');
+const $notesSaved    = document.getElementById('notes-saved');
+const $exportOverlay = document.getElementById('export-overlay');
+const $exportText    = document.getElementById('export-text');
+const $exportCopyBtn = document.getElementById('export-copy-btn');
+const $exportCopyDone= document.getElementById('export-copy-done');
+const $exportCloseBtn= document.getElementById('export-close-btn');
 const $polaroid  = document.getElementById('polaroid');
 const $img       = document.getElementById('photo-img');
 const $video     = document.getElementById('photo-video');
@@ -583,13 +791,131 @@ function buildFilmStrip() {
       item.appendChild(v);
     }
 
+    if (notes[entry.filename]) {
+      const dot = document.createElement('span');
+      dot.className = 'thumb-note';
+      item.appendChild(dot);
+    }
+
     item.addEventListener('click', () => navigate(i));
     $thumbRow.appendChild(item);
   });
 }
 
+/* ── Notes ─────────────────────────────────────────────────── */
+
+function openNotes() {
+  notesMode = true;
+  const entry = catalog[currentIndex];
+  $notesItemName.textContent = entry ? (entry.location || entry.filename) : '';
+  $notesTextarea.value = entry ? (notes[entry.filename] || '') : '';
+  $notesSaved.textContent = '';
+  $notesOverlay.style.display = 'flex';
+  $notesTextarea.focus();
+}
+
+function closeNotes() {
+  notesMode = false;
+  $notesOverlay.style.display = 'none';
+}
+
+function toggleNotes() {
+  notesMode ? closeNotes() : openNotes();
+}
+
+function saveCurrentNote() {
+  const entry = catalog[currentIndex];
+  if (!entry) return;
+  const val = $notesTextarea.value.trim();
+  if (val) {
+    notes[entry.filename] = $notesTextarea.value;
+  } else {
+    delete notes[entry.filename];
+  }
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch(e) {}
+  updateNoteIndicator();
+  updateThumbNoteIndicator(currentIndex);
+}
+
+function updateNoteIndicator() {
+  const entry = catalog[currentIndex];
+  const hasNote = entry && !!notes[entry.filename];
+  $noteIndicator.style.display = hasNote ? 'inline' : 'none';
+}
+
+function updateThumbNoteIndicator(i) {
+  const items = $thumbRow.querySelectorAll('.thumb-item');
+  const el = items[i];
+  if (!el) return;
+  const existing = el.querySelector('.thumb-note');
+  const entry = catalog[i];
+  const hasNote = entry && !!notes[entry.filename];
+  if (hasNote && !existing) {
+    const dot = document.createElement('span');
+    dot.className = 'thumb-note';
+    el.appendChild(dot);
+  } else if (!hasNote && existing) {
+    existing.remove();
+  }
+}
+
+function openExport() {
+  const items = Object.entries(notes).filter(([,v]) => v.trim());
+  if (!items.length) {
+    $exportText.value = '(no notes yet)';
+  } else {
+    const lines = ['NOTES EXPORT — 2020 Road Trip\n'];
+    for (const [filename, text] of items) {
+      const entry = catalog.find(e => e.filename === filename);
+      const loc = entry ? entry.location : '';
+      lines.push(`${filename}${loc ? '  |  ' + loc : ''}`);
+      lines.push(text.trim());
+      lines.push('---');
+    }
+    $exportText.value = lines.join('\n');
+  }
+  $exportCopyDone.style.display = 'none';
+  $exportOverlay.style.display = 'flex';
+  $exportText.select();
+}
+
+function closeExport() {
+  $exportOverlay.style.display = 'none';
+}
+
+$notesTextarea.addEventListener('input', () => {
+  $notesSaved.textContent = '';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveCurrentNote();
+    $notesSaved.textContent = 'saved';
+    setTimeout(() => { $notesSaved.textContent = ''; }, 1500);
+  }, 600);
+});
+
+$exportCopyBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText($exportText.value).then(() => {
+    $exportCopyDone.style.display = 'inline';
+    setTimeout(() => { $exportCopyDone.style.display = 'none'; }, 2000);
+  }).catch(() => {
+    $exportText.select();
+    document.execCommand('copy');
+  });
+});
+
+$exportCloseBtn.addEventListener('click', closeExport);
+
+/* ─────────────────────────────────────────────────────────── */
+
 function navigate(index) {
   currentIndex = Math.max(0, Math.min(index, catalog.length - 1));
+  if (notesMode) {
+    const entry = catalog[currentIndex];
+    $notesItemName.textContent = entry ? (entry.location || entry.filename) : '';
+    $notesTextarea.value = entry ? (notes[entry.filename] || '') : '';
+    $notesSaved.textContent = '';
+    $notesTextarea.focus();
+  }
   updateDisplay();
 }
 
@@ -633,6 +959,8 @@ function updateDisplay() {
     photoMarker.setLatLng([entry.lat, entry.lon]);
   }
 
+  updateNoteIndicator();
+
   [-2, -1, 1, 2, 3].forEach(offset => {
     const e = catalog[currentIndex + offset];
     if (e && !e.is_video) { new Image().src = e.src; }
@@ -647,8 +975,32 @@ function updateDisplay() {
 }
 
 document.addEventListener('keydown', e => {
+  // Export modal open — only Escape closes it
+  if ($exportOverlay.style.display !== 'none') {
+    if (e.key === 'Escape') closeExport();
+    return;
+  }
+
+  // Notes textarea active — allow all typing; only Escape closes
+  if (e.target === $notesTextarea) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeNotes();
+    }
+    return;
+  }
+
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-  if (e.key === 'ArrowRight' || e.key === ' ') {
+
+  if (e.key === 'n' || e.key === 'N') {
+    e.preventDefault();
+    toggleNotes();
+  } else if (e.key === 'e' || e.key === 'E') {
+    e.preventDefault();
+    openExport();
+  } else if (e.key === 'Escape' && notesMode) {
+    closeNotes();
+  } else if (e.key === 'ArrowRight' || e.key === ' ') {
     e.preventDefault();
     navigate(currentIndex + 1);
   } else if (e.key === 'ArrowLeft') {
